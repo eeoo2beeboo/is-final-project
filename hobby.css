@@ -51,7 +51,7 @@ a:focus-visible {
 
 /* Centered column that holds everything */
 .page {
-  max-width: 60rem;
+  max-width: 82rem;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -126,7 +126,16 @@ a:focus-visible {
   border-radius: 0.75rem;
 }
 
+/* Paragraphs stay a comfortable reading width even though the page is wide */
+.section > p {
+  max-width: 70ch;
+}
+
 /* Keeps the YouTube video 16:9 at any width */
+.video {
+  max-width: 56rem;
+}
+
 .video iframe {
   display: block;
   width: 100%;
@@ -207,6 +216,16 @@ a:focus-visible {
   overflow-x: auto;
   background-color: #ffffff;
   border-radius: 0.5rem;
+}
+
+/* This dashboard is a fixed 1195 x 620 px design, so the frame matches it.
+   On narrower screens, .viz scrolls sideways instead of squishing it. */
+.tableau {
+  display: block;
+  width: 100%;
+  min-width: 75rem;
+  height: 39rem;
+  border: 0;
 }
 
 .site-footer {

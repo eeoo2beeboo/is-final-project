@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Game Dev | Ethan Wily</title>
   <link rel="stylesheet" href="hobby.css">
-  <!-- Tableau's embedding script: turns the <tableau-viz> tag below into a live, interactive dashboard -->
-  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
 </head>
 <body id="top">
   <div class="page">
@@ -94,7 +92,8 @@
       <h2>The industry in numbers</h2>
       <p>Games are a huge business. This interactive dashboard breaks down video game sales by publisher. Hover over or click the bars to explore.</p>
       <div class="viz">
-        <tableau-viz id="tableauViz" src="https://public.tableau.com/views/VideoGameSales-Dashboard/VideoGamePublishers" toolbar="bottom" hide-tabs></tableau-viz>
+        <!-- The live Tableau Public dashboard, embedded in an iframe (still fully interactive) -->
+        <iframe class="tableau" src="https://public.tableau.com/views/VideoGameSales-Dashboard/VideoGamePublishers?:embed=y&amp;:showVizHome=no&amp;:tabs=no&amp;:toolbar=yes" title="Interactive Tableau dashboard: video game sales by publisher"></iframe>
       </div>
       <p class="caption">Dashboard: "<a href="https://public.tableau.com/app/profile/joeb/viz/VideoGameSales-Dashboard/VideoGamePublishers">Video Game Sales - Dashboard</a>" by Joe B on Tableau Public.</p>
     </div>
