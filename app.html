@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Facility Breach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B0F14;
+      --panel: #10161e;
+      --panel-2: #16202b;
+      --line: #22505c;
+      --text: #D7E2EA;
+      --muted: #93a7b6;
+      --cyan: #00F0FF;
+      --yellow: #FCEE0A;
+      --pink: #ff6fae;
+      --red: #ff6b5e;
+      --green: #5cff9d;
+      --violet: #c3a0ff;
+      --head: "Rajdhani", system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+      --cut: polygon(0 0, calc(100% - 0.8rem) 0, 100% 0.8rem, 100% 100%, 0 100%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--text);
+      /* Faint scanlines, like the S04 netrunner screen */
+      background:
+        repeating-linear-gradient(0deg, rgb(0 240 255 / 0.035) 0 2px, transparent 2px 4px),
+        var(--bg);
+      min-height: 100vh;
+    }
+
+    #app { max-width: 82rem; margin: 0 auto; padding: 0.75rem; }
+
+    h1, h2, h3 {
+      font-family: var(--head);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+      margin: 0;
+    }
+    h1 { color: var(--yellow); font-size: 1.9rem; }
+    h2 { color: var(--cyan); font-size: 1.05rem; }
+    h2::before { content: "> "; color: var(--yellow); }
+    h3 { font-size: 1.05rem; color: var(--text); }
+    p { margin: 0 0 0.6rem; }
+    .muted { color: var(--muted); }
+    .mono { font-family: var(--mono); }
+
+    /* ---------- panels ---------- */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      clip-path: var(--cut);
+      padding: 0.6rem 0.75rem;
+      min-width: 0;
+    }
+    .panel > h2 { margin-bottom: 0.5rem; }
+
+    /* ---------- buttons ---------- */
+    button {
+      font: inherit;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      padding: 0.35rem 0.7rem;
+      cursor: pointer;
+      text-align: left;
+    }
+    button:hover:not(:disabled) { border-color: var(--cyan); background: #1b2a37; }
+    button:disabled, button[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+    button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+    .site-link { align-self: center; color: var(--cyan); font-family: var(--mono); }
+    .site-link:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+    .btn-main {
+      font-family: var(--head);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--cyan);
+      color: #041014;
+      border-color: var(--cyan);
+    }
+    .btn-main:hover:not(:disabled) { background: var(--yellow); border-color: var(--yellow); }
+    .btn-ghost {
+      font-family: var(--head);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+    }
+
+    /* ---------- shared bits ---------- */
+    .portrait {
+      flex: none;
+      width: 3rem;
+      height: 3rem;
+      display: grid;
+      place-items: center;
+      background: #0a1a20;
+      border: 1px solid var(--line);
+      font-family: var(--head);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--cyan);
+      overflow: hidden;
+    }
+    .portrait img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+    .portrait.enemy { color: var(--red); }
+
+    .meter { height: 0.45rem; background: #1d2833; overflow: hidden; }
+    .meter > span { display: block; height: 100%; }
+    .meter.hp > span { background: var(--green); }
+    .meter.mp > span { background: var(--violet); }
+    .meter.foe > span { background: var(--red); }
+    .meter.xp > span { background: var(--yellow); }
+    .stat { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.8rem; margin-top: 0.2rem; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 0.25rem; align-content: flex-start; overflow: hidden; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 0 0.3rem;
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+    .tag.shield { color: var(--cyan); }
+    .tag.bad { color: var(--red); }
+    .tag.good { color: var(--green); }
+    .tag.magic { color: var(--violet); }
+    .tag.plain { color: var(--muted); }
+
+    .kw { color: var(--yellow); text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
+
+    .k-weapon { color: var(--yellow); }
+    .k-hack { color: var(--violet); }
+    .k-consumable { color: var(--green); }
+    .k-gadget { color: var(--pink); }
+
+    .tip {
+      height: 3.3rem;
+      overflow: hidden;
+      padding: 0.4rem 0.6rem;
+      background: #070a0e;
+      border-left: 3px solid var(--yellow);
+      font-size: 0.88rem;
+    }
+
+    /* ---------- top bar ---------- */
+    .topbar {
+      grid-area: top;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      height: 4.25rem;
+    }
+    .topbar .grow { flex: 1; min-width: 0; }
+    .topbar .xp { width: 12rem; }
+    .eyebrow { font-family: var(--mono); font-size: 0.75rem; color: var(--cyan); }
+
+    /* =====================================================
+       DUNGEON SCREEN
+       ===================================================== */
+    .dungeon {
+      display: grid;
+      gap: 0.6rem;
+      grid-template-columns: minmax(0, 1fr) 24rem;
+      grid-template-areas:
+        "top top"
+        "map party"
+        "inv party";
+    }
+    .map { grid-area: map; }
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 7.5rem;
+      gap: 0.5rem;
+    }
+    .tile {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.5rem 0.6rem;
+      overflow: hidden;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      clip-path: var(--cut);
+    }
+    .tile h3 { font-size: 1rem; }
+    .tile ul { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+    .tile .foot { margin-top: auto; font-family: var(--mono); font-size: 0.75rem; color: var(--cyan); }
+    .tile.hidden { background: repeating-linear-gradient(45deg, #0e141b 0 8px, #111923 8px 16px); color: var(--muted); border-style: dashed; }
+    .tile.hidden h3 { color: var(--muted); }
+    .tile.boss { border-color: var(--pink); }
+    .tile.boss h3 { color: var(--pink); }
+    .tile.cache h3 { color: var(--green); }
+    .tile.post h3 { color: var(--yellow); }
+    .msg { height: 2.9rem; overflow: hidden; margin-top: 0.5rem; font-size: 0.9rem; }
+
+    .partycol {
+      grid-area: party;
+      display: grid;
+      grid-template-rows: repeat(3, 14.2rem);
+      gap: 0.6rem;
+    }
+    .member { height: 100%; display: flex; flex-direction: column; gap: 0.35rem; }
+    .member-head { display: flex; gap: 0.6rem; align-items: center; }
+    .member-head .bars { flex: 1; min-width: 0; }
+    .slots { display: grid; grid-template-rows: repeat(4, 1.85rem); gap: 0.25rem; }
+    .slot {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0 0.5rem;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .slot .nm { overflow: hidden; text-overflow: ellipsis; }
+    .slot .kd { font-family: var(--mono); font-size: 0.7rem; flex: none; }
+    .slot.empty { border-style: dashed; color: var(--muted); background: transparent; }
+    .slot.locked { border-style: dotted; color: #5d6f7c; background: transparent; }
+    .slot.drop { border: 1px solid var(--yellow); color: var(--yellow); background: #2a2a08; }
+
+    .inv {
+      grid-area: inv;
+      display: grid;
+      gap: 0.5rem 0.75rem;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-rows: 1.3rem 8.2rem 3.3rem;
+      grid-template-areas: "h1 h2" "stash bag" "tip tip";
+    }
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+      grid-auto-rows: 1.9rem;
+      gap: 0.3rem;
+      overflow-y: auto;
+      align-content: start;
+      padding-right: 0.2rem;
+    }
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0 0.45rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chip::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; background: currentColor; }
+    .chip span { color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+    .chip.sel { border-color: var(--yellow); background: #2a2a08; }
+    div.chip { background: var(--panel-2); border: 1px solid var(--line); }
+
+    /* =====================================================
+       COMBAT SCREEN
+       ===================================================== */
+    .combat {
+      display: grid;
+      gap: 0.6rem;
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      grid-template-areas:
+        "top top"
+        "stage log"
+        "partyrow log"
+        "cmd cmd";
+    }
+    .stage {
+      grid-area: stage;
+      height: 16.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 0.6rem;
+      padding: 0.6rem;
+      background:
+        linear-gradient(transparent 60%, rgb(0 240 255 / 0.06)),
+        repeating-linear-gradient(90deg, rgb(0 240 255 / 0.05) 0 1px, transparent 1px 3rem),
+        var(--panel);
+      border: 1px solid var(--line);
+      overflow-x: auto;
+    }
+    .enemy {
+      flex: none;
+      width: 12.5rem;
+      height: 15rem;
+      display: grid;
+      grid-template-rows: 3rem auto 2.6rem 1fr 3.2rem;
+      gap: 0.3rem;
+      padding: 0.5rem;
+      background: var(--panel-2);
+      border: 1px solid #5a2a30;
+      clip-path: var(--cut);
+      text-align: left;
+    }
+    .enemy.boss { border-color: var(--pink); }
+    .enemy-head { display: flex; gap: 0.5rem; align-items: center; min-width: 0; }
+    .enemy-head h3 { font-size: 0.98rem; overflow: hidden; }
+    .enemy-head .portrait { width: 2.6rem; height: 2.6rem; font-size: 1.2rem; }
+    .intent {
+      grid-row: 5;
+      padding: 0.25rem 0.4rem;
+      font-size: 0.8rem;
+      line-height: 1.25;
+      background: #2a1418;
+      border-left: 3px solid var(--red);
+      overflow: hidden;
+    }
+    .intent b { color: var(--red); font-family: var(--head); text-transform: uppercase; letter-spacing: 0.05em; }
+    button.target { border: 2px solid var(--yellow); cursor: crosshair; }
+    button.target:hover { background: #2a2a08; }
+
+    .partyrow {
+      grid-area: partyrow;
+      height: 9rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    .pbox {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 0.15rem;
+      padding: 0.45rem 0.6rem;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      clip-path: var(--cut);
+      text-align: left;
+    }
+    .pbox.active { border: 2px solid var(--yellow); background: #15180c; }
+    .pbox.ko { opacity: 0.45; }
+    .pbox .row1 { display: flex; gap: 0.5rem; align-items: center; }
+    .pbox .portrait { width: 2.2rem; height: 2.2rem; font-size: 1.05rem; }
+    .pbox .state { margin-left: auto; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+    .pbox.active .state { color: var(--yellow); }
+
+    .log {
+      grid-area: log;
+      list-style: none;
+      margin: 0;
+      padding: 0.5rem 0.75rem;
+      height: 26.1rem;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      background: #070a0e;
+      border: 1px solid var(--line);
+    }
+    .log li { padding: 0.15rem 0; border-bottom: 1px solid #111a22; }
+    .log li:first-child { color: var(--yellow); }
+    .log li:first-child::before { content: "> "; }
+
+    .cmd {
+      grid-area: cmd;
+      height: 12.6rem;
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 0.45rem 0.75rem;
+      border-color: var(--yellow);
+    }
+    .cmd > h2 { grid-column: 1 / -1; margin: 0; }
+    .cmd .who { grid-row: 2 / 4; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; }
+    .cmd .who .portrait { width: 4rem; height: 4rem; font-size: 2rem; }
+    .cmdgrid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: 2.9rem;
+      gap: 0.35rem;
+      overflow-y: auto;
+    }
+    .act {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0.15rem 0.55rem;
+      overflow: hidden;
+      white-space: nowrap;
+      border-left-width: 4px;
+    }
+    .act .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+    .act .st { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+    .act.kind-basic { border-left-color: var(--cyan); }
+    .act.kind-support { border-left-color: var(--green); }
+    .act.kind-weapon { border-left-color: var(--yellow); }
+    .act.kind-hack { border-left-color: var(--violet); }
+    .act.kind-gadget { border-left-color: var(--pink); }
+    .act.kind-consumable { border-left-color: var(--green); }
+    .act.kind-none { border-style: dashed; background: transparent; }
+
+    /* =====================================================
+       OTHER SCREENS
+       ===================================================== */
+    .center { max-width: 56rem; margin: 2rem auto; display: grid; gap: 0.75rem; }
+    .cards { display: grid; grid-template-columns: repeat(3, 15.5rem); gap: 0.75rem; justify-content: center; }
+    .itemcard {
+      height: 13rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.75rem;
+      overflow: hidden;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      clip-path: var(--cut);
+      text-align: left;
+    }
+    .itemcard .meta { font-family: var(--mono); font-size: 0.72rem; }
+    .itemcard p { font-size: 0.88rem; margin: 0; }
+    .itemcard .price { margin-top: auto; font-family: var(--mono); color: var(--yellow); }
+
+    .center > .topbar { grid-area: auto; }
+    .post { display: grid; gap: 0.75rem; grid-template-columns: 22rem minmax(0, 1fr); }
+    .post .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .post .chips { height: 18rem; }
+    .credit { font-family: var(--head); font-size: 1.4rem; color: var(--yellow); }
+
+    .title-art {
+      font-family: var(--mono);
+      color: var(--cyan);
+      white-space: pre;
+      font-size: 0.8rem;
+      line-height: 1.15;
+      overflow: hidden;
+    }
+    .howto { margin: 0; padding-left: 1.2rem; }
+    .howto li { margin-bottom: 0.35rem; }
+    .party-intro { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
+    .party-intro .panel { display: flex; gap: 0.6rem; align-items: flex-start; font-size: 0.85rem; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgb(4 6 9 / 0.85);
+    }
+    .overlay .panel { width: min(46rem, 100%); max-height: 88vh; overflow-y: auto; }
+    .overlay dl { display: grid; grid-template-columns: 9rem 1fr; gap: 0.35rem 1rem; margin: 0.5rem 0 1rem; font-size: 0.9rem; }
+    .overlay dt { font-family: var(--head); font-weight: 700; text-transform: uppercase; color: var(--yellow); }
+    .overlay dd { margin: 0; }
+
+    /* Small screens: stack everything and let heights grow */
+    @media (max-width: 62em) {
+      .dungeon, .combat { grid-template-columns: minmax(0, 1fr); }
+      .dungeon { grid-template-areas: "top" "map" "party" "inv"; }
+      .combat { grid-template-areas: "top" "stage" "partyrow" "cmd" "log"; }
+      .partycol { grid-template-rows: none; }
+      .stage { justify-content: flex-start; }
+      .cmd { height: auto; grid-template-columns: minmax(0, 1fr); }
+      .cmd .who { grid-row: auto; flex-direction: row; align-items: center; }
+      .cmdgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .log { height: 12rem; }
+      .cards, .party-intro, .post { grid-template-columns: minmax(0, 1fr); }
+      .topbar { height: auto; flex-wrap: wrap; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      button, .tile { transition: border-color 0.12s, background 0.12s; }
+      .pbox.active { animation: pulse 1.6s ease-in-out infinite; }
+      @keyframes pulse { 50% { box-shadow: inset 0 0 0 2px rgb(252 238 10 / 0.35); } }
+    }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+
+  <script>
+    'use strict';
+
+    // =====================================================================
+    // DATA: items, party, enemies, floors
+    // =====================================================================
+
+    // kind: 'weapon'     uses your action, has a cooldown or condition
+    //       'hack'       free action, costs MP
+    //       'consumable' shared bag, single use, uses your action
+    //       'gadget'     passive, takes a gear slot, can't be used
+    // target: 'enemy' | 'allEnemies' | 'ally' | 'koAlly' | 'self' | 'none'
+    // only: party member id for class gear
+    const ITEMS = {
+      // ---- Weapons ----
+      pistol: {
+        name: 'Pistol', kind: 'weapon', tier: 1, cd: 1, target: 'enemy',
+        text: '2 damage. Cooldown 1.',
+        use(u, t) { hitEnemy(u, t, 2); },
+      },
+      shotgun: {
+        name: 'Breaching Shotgun', kind: 'weapon', tier: 1, cd: 2, target: 'allEnemies',
+        text: '1 damage to every enemy. Cooldown 2.',
+        use(u) { livingEnemies().forEach(e => hitEnemy(u, e, 1)); },
+      },
+      vibroknife: {
+        name: 'Vibro-Knife', kind: 'weapon', tier: 1, cd: 0, target: 'enemy',
+        text: '1 damage, or 2 if the target is Stunned or Infected. No cooldown.',
+        use(u, t) { hitEnemy(u, t, (t.stun > 0 || t.infect > 0) ? 2 : 1); },
+      },
+      baton: {
+        name: 'Shock Baton', kind: 'weapon', tier: 1, cd: 3, target: 'enemy',
+        text: '1 damage and Stun. Cooldown 3.',
+        use(u, t) { hitEnemy(u, t, 1); stunEnemy(t); },
+      },
+      smg: {
+        name: 'SMG', kind: 'weapon', tier: 2, cd: 1, target: 'none',
+        text: 'Three 1-damage shots at random enemies. Cooldown 1.',
+        use(u) {
+          for (let i = 0; i < 3; i++) {
+            const e = pick(livingEnemies());
+            if (e) hitEnemy(u, e, 1);
+          }
+        },
+      },
+      gauntlet: {
+        name: 'Mag-Gauntlet', kind: 'weapon', tier: 2, cd: 1, target: 'enemy',
+        text: "Rip away the target's Shield, then 2 damage. Cooldown 1.",
+        use(u, t) {
+          if (t.shield > 0) log(`${u.name} magnet-rips away ${t.name}'s Shield.`);
+          t.shield = 0;
+          hitEnemy(u, t, 2);
+        },
+      },
+      katana: {
+        name: 'Mono-Katana', kind: 'weapon', tier: 2, cd: 2, target: 'enemy', resetOnKill: true,
+        text: '3 damage. Cooldown 2, but a kill resets it.',
+        use(u, t) { hitEnemy(u, t, 3); },
+      },
+      revolver: {
+        name: 'Last-Chance Revolver', kind: 'weapon', tier: 2, cd: 1, target: 'enemy',
+        cond: u => u.hp * 2 <= u.maxHp, condText: 'Needs half HP or less',
+        text: '4 damage. Only usable at half HP or less. Cooldown 1.',
+        use(u, t) { hitEnemy(u, t, 4); },
+      },
+      sniper: {
+        name: 'Sniper Rifle', kind: 'weapon', tier: 2, cd: 1, target: 'enemy',
+        cond: u => !u.hitLastRound, condText: 'You were hit last round',
+        text: "4 damage. Only if you weren't hit last round. Cooldown 1.",
+        use(u, t) { hitEnemy(u, t, 4); },
+      },
+      railgun: {
+        name: 'Railgun', kind: 'weapon', tier: 3, cd: 3, target: 'enemy',
+        text: '5 damage that ignores Shield. Cooldown 3.',
+        use(u, t) { t.shield = 0; hitEnemy(u, t, 5); },
+      },
+
+      // ---- Class gear (one each) ----
+      riotcannon: {
+        name: 'Riot Cannon', kind: 'weapon', tier: 2, cd: 2, target: 'enemy', only: 'biscuit',
+        text: '3 damage, then Biscuit gains 3 Shield. Cooldown 2.',
+        use(u, t) { hitEnemy(u, t, 3); u.shield += 3; log(`${u.name} braces behind the recoil: +3 Shield.`); },
+      },
+      cascade: {
+        name: 'cascade.vir', kind: 'hack', tier: 2, mp: 3, target: 'none', only: 'croissant',
+        text: 'Every Infected enemy instantly takes damage equal to its Infect.',
+        use(u) {
+          const hit = livingEnemies().filter(e => e.infect > 0);
+          if (!hit.length) log('No Infected targets. The cascade fizzles.');
+          hit.forEach(e => hitEnemy(u, e, e.infect));
+        },
+      },
+      blinkblade: {
+        name: 'Reverie Blade', kind: 'weapon', tier: 2, cd: 2, target: 'enemy', only: 'mocha',
+        text: 'Teleport in for 3 damage, then gain Cloak. Cooldown 2.',
+        use(u, t) { hitEnemy(u, t, 3); u.cloak = true; log(`${u.name} folds back out of sight.`); },
+      },
+
+      // ---- Hacks ----
+      myxo: {
+        name: 'myxo.vir', kind: 'hack', tier: 1, mp: 2, once: true, target: 'enemy',
+        text: 'Infect 3. Once per turn.',
+        use(u, t) { t.infect += 3; log(`${t.name} is Infected.`); },
+      },
+      angora: {
+        name: 'Angora Optics', kind: 'hack', tier: 1, mp: 1, target: 'enemy',
+        text: 'Mark the target.',
+        use(u, t) { t.mark = true; log(`${t.name} is Marked.`); },
+      },
+      firewall: {
+        name: 'firewall.sys', kind: 'hack', tier: 1, mp: 1, target: 'ally',
+        text: 'Give an ally 2 Shield.',
+        use(u, t) { t.shield += 2; log(`${t.name} gains 2 Shield.`); },
+      },
+      patch: {
+        name: 'patch.exe', kind: 'hack', tier: 1, mp: 2, target: 'ally',
+        text: 'Heal an ally 3 HP.',
+        use(u, t) { healUnit(t, 3); },
+      },
+      syrinx: {
+        name: 'SYRINX', kind: 'hack', tier: 1, mp: 2, target: 'self',
+        text: 'Fold through the Reverie: gain Cloak and +2 damage on your next hit.',
+        use(u) { u.cloak = true; u.empower += 2; log(`${u.name} blinks out of sight.`); },
+      },
+      shortcircuit: {
+        name: 'Short Circuit', kind: 'hack', tier: 1, mp: 3, target: 'allEnemies',
+        text: '1 damage to every enemy.',
+        use(u) { livingEnemies().forEach(e => hitEnemy(u, e, 1)); },
+      },
+      overclock: {
+        name: 'overclock.run', kind: 'hack', tier: 2, mp: 2, target: 'ally',
+        text: "Reset all of an ally's Cooldowns.",
+        use(u, t) { t.slots.forEach(s => { s.cd = 0; }); t.supportCd = 0; log(`${t.name}'s gear is ready.`); },
+      },
+      vorax: {
+        name: 'vorax.pst', kind: 'hack', tier: 2, mp: 4, target: 'enemy',
+        text: 'Hijack an enemy: Stun it.',
+        use(u, t) { stunEnemy(t); },
+      },
+      veil: {
+        name: 'Snowshoe Veil', kind: 'hack', tier: 3, mp: 4, cd: 3, target: 'none',
+        text: 'Cloak the whole party. Cooldown 3.',
+        use() { livingParty().forEach(m => { m.cloak = true; }); log('The whole party fades from view.'); },
+      },
+      calici: {
+        name: 'calici.exp', kind: 'hack', tier: 3, mp: 5, target: 'enemy',
+        text: '4 damage.',
+        use(u, t) { hitEnemy(u, t, 4); },
+      },
+
+      // ---- Gadgets (passive, take a slot) ----
+      capacitor: {
+        name: 'Spare Capacitor', kind: 'gadget', tier: 1, target: 'none',
+        text: 'Passive: +1 MP at the start of every round.',
+      },
+      plating: {
+        name: 'Dermal Plating', kind: 'gadget', tier: 1, target: 'none',
+        text: 'Passive: gain 1 Shield at the start of every round.',
+      },
+      nanites: {
+        name: 'Nanite Swarm', kind: 'gadget', tier: 2, target: 'none',
+        text: 'Passive: heal 1 HP at the end of every round.',
+      },
+      siphon: {
+        name: 'Siphon Spike', kind: 'gadget', tier: 2, target: 'none',
+        text: 'Passive: when you destroy an enemy, restore 4 MP.',
+      },
+      heatsink: {
+        name: 'Heat Sink', kind: 'gadget', tier: 2, target: 'none',
+        text: 'Passive: your weapon Cooldowns are 1 shorter.',
+      },
+      chip: {
+        name: 'Targeting Chip', kind: 'gadget', tier: 3, target: 'none',
+        text: 'Passive: your hits deal +1 damage.',
+      },
+
+      // ---- Consumables ----
+      frag: {
+        name: 'Frag Grenade', kind: 'consumable', tier: 1, target: 'allEnemies',
+        text: '3 damage to every enemy.',
+        use(u) { livingEnemies().forEach(e => hitEnemy(u, e, 3)); },
+      },
+      stim: {
+        name: 'Stim Pack', kind: 'consumable', tier: 1, target: 'ally',
+        text: 'Heal an ally 5 HP.',
+        use(u, t) { healUnit(t, 5); },
+      },
+      coolant: {
+        name: 'Coolant Cell', kind: 'consumable', tier: 1, target: 'ally',
+        text: 'Restore 4 MP to an ally.',
+        use(u, t) { t.mp = Math.min(t.maxMp, t.mp + 4); log(`${t.name} restores 4 MP.`); },
+      },
+      emp: {
+        name: 'EMP Grenade', kind: 'consumable', tier: 2, target: 'allEnemies',
+        text: 'Stun every enemy.',
+        use() { livingEnemies().forEach(stunEnemy); },
+      },
+      reboot: {
+        name: 'Reboot Shot', kind: 'consumable', tier: 2, target: 'koAlly',
+        text: 'Bring a knocked-out ally back with 4 HP.',
+        use(u, t) { t.hp = Math.min(t.maxHp, 4); log(`${t.name} is back on their feet!`); },
+      },
+    };
+
+    // Every party member has a free basic attack and a support move
+    const PARTY = [
+      {
+        id: 'biscuit', name: 'Biscuit', role: 'Warrior', maxHp: 14, maxMp: 2,
+        gear: ['pistol', 'shotgun'],
+        basic: { name: 'Punch', text: '1 damage.', target: 'enemy' },
+        support: { name: 'Cover', text: 'Gain 2 Shield and Cover the party this round.', target: 'self' },
+      },
+      {
+        id: 'croissant', name: 'Croissant', role: 'Jackrabbit', maxHp: 9, maxMp: 6,
+        gear: ['myxo', 'shortcircuit'],
+        basic: { name: 'Zap', text: '1 damage.', target: 'enemy' },
+        support: { name: 'Patch', text: 'Heal an ally 2 HP.', target: 'ally' },
+      },
+      {
+        id: 'mocha', name: 'Mocha', role: 'Assassin', maxHp: 11, maxMp: 4,
+        gear: ['vibroknife', 'syrinx'],
+        basic: { name: 'Shiv', text: '1 damage, or 3 while Cloaked (uses up the Cloak).', target: 'enemy' },
+        support: { name: 'Veil', text: 'Cloak an ally. Cooldown 2.', target: 'ally', cd: 2 },
+      },
+    ];
+
+    // Enemy moves (shown in advance, like intents):
+    // atk, atkAll, aim (lock on), shot (hits the locked target, ignores Cover),
+    // shield, shieldAll, drain (MP), burn, burnAll, charge, buff, summon
+    const ENEMIES = {
+      drone: { name: 'Security Drone', lvl: 1, hp: 7, pattern: [{ t: 'atk', n: 2 }, { t: 'atk', n: 1, hits: 2 }] },
+      bot: { name: 'Loader Bot', lvl: 1, hp: 11, pattern: [{ t: 'atk', n: 2 }, { t: 'charge', label: 'Revving up' }, { t: 'atk', n: 4 }] },
+      camera: { name: 'Security Camera', lvl: 1, hp: 5, pattern: [{ t: 'charge', label: 'Scanning' }, { t: 'buff', n: 1 }] },
+      turret: { name: 'Turret', lvl: 2, hp: 11, pattern: [{ t: 'charge', label: 'Spinning up' }, { t: 'atk', n: 4 }] },
+      guard: { name: 'Corporate Guard', lvl: 2, hp: 13, pattern: [{ t: 'aim' }, { t: 'shot', n: 5 }, { t: 'shield', n: 2 }] },
+      daemon: { name: 'Firewall Daemon', lvl: 3, hp: 16, pattern: [{ t: 'shieldAll', n: 2 }, { t: 'drain', n: 2 }, { t: 'atk', n: 3 }] },
+      gturret: { name: 'Grenade Turret', lvl: 3, hp: 14, pattern: [{ t: 'atkAll', n: 1 }, { t: 'charge', label: 'Loading a shell' }, { t: 'atkAll', n: 3 }] },
+      coilbot: { name: 'Coil Bot', lvl: 3, hp: 18, stunImmune: true, pattern: [{ t: 'atk', n: 3 }, { t: 'atk', n: 2, hits: 2 }] },
+      experiment: { name: 'Blight Experiment', lvl: 4, hp: 20, pattern: [{ t: 'burn', n: 2, dmg: 2 }, { t: 'atk', n: 4 }] },
+
+      foreman: {
+        name: 'Foreman Unit', lvl: 4, hp: 26, boss: true,
+        pattern: [{ t: 'atk', n: 3 }, { t: 'summon', id: 'drone' }, { t: 'atkAll', n: 2 }, { t: 'charge', label: 'Overloading' }, { t: 'atk', n: 6 }],
+      },
+      chief: {
+        name: 'Security Chief', lvl: 6, hp: 38, boss: true,
+        pattern: [{ t: 'aim' }, { t: 'shot', n: 7 }, { t: 'shieldAll', n: 3 }, { t: 'atkAll', n: 3 }, { t: 'buff', n: 1 }],
+      },
+      spot: {
+        name: 'Spot', lvl: 9, hp: 60, boss: true,
+        pattern: [{ t: 'atk', n: 4 }, { t: 'burnAll', n: 2 }, { t: 'charge', label: 'Drawing in Sisu' }, { t: 'atkAll', n: 4 }, { t: 'shield', n: 5 }],
+      },
+    };
+
+    const FLOORS = [
+      {
+        name: 'Manufacturing Wing',
+        fights: [['drone', 'drone'], ['bot'], ['drone', 'bot'], ['turret', 'drone'], ['bot', 'bot']],
+        caches: 2, boss: ['foreman', 'drone'],
+      },
+      {
+        name: 'Security Wing',
+        fights: [['guard', 'camera'], ['guard', 'drone'], ['turret', 'turret'], ['camera', 'drone', 'drone'], ['guard', 'bot']],
+        caches: 2, boss: ['chief', 'guard'],
+      },
+      {
+        name: 'The Sisu Wing',
+        fights: [['experiment'], ['daemon', 'coilbot'], ['gturret', 'experiment'], ['coilbot', 'coilbot'], ['daemon', 'gturret']],
+        caches: 2, boss: ['spot'],
+      },
+    ];
+
+    // Glossary: shown in the Keywords window and as hover hints in item text
+    const KEYWORDS = [
+      ['Shield', 'Blocks that much damage. Your Shield wears off at the start of your next round; enemy Shield lasts until they act again.'],
+      ['Cloak', 'The next attack on this unit misses completely, then the Cloak is gone. Mocha\'s Shiv deals 3 from Cloak.'],
+      ['Cover', 'Biscuit pulls every normal enemy attack onto himself this round. Locked-on shots ignore it.'],
+      ['Lock-on', 'A Guard or the Chief aims at someone, then fires next round. Cover can\'t stop it, but Cloak can.'],
+      ['Infect', 'At the end of each round, the target takes damage equal to its Infect, then Infect drops by 1. Ignores Shield and stacks.'],
+      ['Burn', 'Blight Burn: the party version of Infect. Ignores Shield.'],
+      ['Stun', 'The target skips its next action. Coil Bots are immune.'],
+      ['Mark', 'The target takes +1 damage from every hit until the end of the round.'],
+      ['Cooldown', 'After using it, wait that many rounds before using it again. Every Cooldown resets after a fight.'],
+      ['MP', 'Power for hacks. Each member has their own pool and regains 1 MP every round.'],
+      ['Once per turn', 'Each equipped copy can be run once per round. Equip more copies, or give it to more people, to run it more.'],
+      ['Passive', 'Gadgets work on their own. They take a gear slot but never use your action.'],
+      ['Class gear', 'Only one party member can equip it.'],
+    ];
+    const KW_ALIASES = {
+      shield: 'Shield', cloak: 'Cloak', cloaked: 'Cloak', cover: 'Cover', infect: 'Infect', infected: 'Infect',
+      burn: 'Burn', stun: 'Stun', stunned: 'Stun', mark: 'Mark', marked: 'Mark', cooldown: 'Cooldown',
+      cooldowns: 'Cooldown', mp: 'MP', 'once per turn': 'Once per turn', passive: 'Passive',
+    };
+    const KW_RE = /\b(once per turn|cooldowns?|cloaked|cloak|shield|cover|infected|infect|burn|stunned|stun|marked|mark|mp|passive)\b/gi;
+
+    const XP_LEVELS = [0, 5, 13, 24, 38, 55, 75]; // total XP needed for each level
+    const SLOT_UNLOCK = [1, 1, 2, 4]; // party level that opens each gear slot
+    const BAG_START = ['frag', 'stim'];
+
+    // Optional art: drop PNGs named after the ids into an icons/ folder
+    // (icons/biscuit.png, icons/drone.png, ...). Missing ones show a letter.
+    const ICON_OK = {};
+    if (typeof Image !== 'undefined') {
+      [...PARTY.map(p => p.id), ...Object.keys(ENEMIES)].forEach(id => {
+        const im = new Image();
+        im.onload = () => { ICON_OK[id] = true; render(); };
+        im.src = `icons/${id}.png`;
+      });
+    }
+
+    // =====================================================================
+    // STATE
+    // =====================================================================
+
+    let S = null;          // the whole run lives in here
+    let showKeys = false;  // keyword window open?
+
+    function newGame() {
+      S = {
+        screen: 'dungeon',
+        floor: 0,
+        level: 1,
+        xp: 0,
+        party: PARTY.map(makeMember),
+        stash: [],
+        bag: [...BAG_START],
+        nodes: [],
+        combat: null,
+        reward: null,
+        post: null,  // index of the trading post being visited
+        sel: null,   // stash index picked for equipping
+        message: 'You slip in through a loading dock. Scan the floor, pick your fights, and find the way down.',
+        log: [],
+      };
+      buildFloor();
+    }
+
+    function makeMember(def) {
+      return {
+        def, id: def.id, name: def.name, isParty: true,
+        hp: def.maxHp, maxHp: def.maxHp, mp: def.maxMp, maxMp: def.maxMp,
+        maxSlots: 2,
+        slots: def.gear.map(id => ({ id, cd: 0, used: false })),
+        ...freshStatus(),
+      };
+    }
+
+    function freshStatus() {
+      return { shield: 0, cloak: false, taunt: false, burn: 0, empower: 0, hitLastRound: false, hitThisRound: false, stun: 0, supportCd: 0 };
+    }
+
+    function makeEnemy(id) {
+      const def = ENEMIES[id];
+      const e = {
+        def, id, name: def.name, isParty: false,
+        hp: def.hp, maxHp: def.hp, shield: 0, infect: 0, stun: 0, mark: false,
+        str: 0, pi: 0, intent: null, lock: null,
+      };
+      planIntent(e);
+      return e;
+    }
+
+    function buildFloor() {
+      const f = FLOORS[S.floor];
+      const nodes = [];
+      f.fights.forEach(ids => nodes.push({ type: 'fight', ids }));
+      for (let i = 0; i < f.caches; i++) nodes.push({ type: 'cache' });
+      nodes.push({ type: 'post', offers: postOffers(), credit: 0 });
+      shuffle(nodes);
+      // Like Desktop Dungeons: about half the floor starts unscanned
+      nodes.forEach((n, i) => { n.hidden = i % 2 === 1; });
+      nodes.push({ type: 'fight', ids: f.boss, boss: true, hidden: false });
+      S.nodes = nodes;
+    }
+
+    // =====================================================================
+    // HELPERS
+    // =====================================================================
+
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    function livingParty() { return S.party.filter(m => m.hp > 0); }
+    function livingEnemies() { return S.combat ? S.combat.enemies.filter(e => e.hp > 0) : []; }
+    function log(text) { S.log.unshift(text); if (S.log.length > 80) S.log.pop(); }
+    function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+    function gadgets(m, id) { return m.slots.filter(s => s.id === id).length; }
+    function memberName(id) { return PARTY.find(p => p.id === id).name; }
+
+    function partyLevelUpCheck() {
+      while (S.level < XP_LEVELS.length && S.xp >= XP_LEVELS[S.level]) {
+        S.level++;
+        S.party.forEach(m => {
+          m.maxHp += 2;
+          m.maxMp += 1;
+          m.hp = Math.min(m.maxHp, Math.max(1, m.hp) + Math.ceil(m.maxHp / 2));
+          m.mp = m.maxMp;
+          m.maxSlots = SLOT_UNLOCK.filter(l => l <= S.level).length;
+        });
+        const slotNote = SLOT_UNLOCK.includes(S.level) ? ' Everyone gets an extra gear slot.' : '';
+        S.message += ` LEVEL UP! Party level ${S.level}: +2 max HP, +1 max MP, half HP back, full MP.${slotNote}`;
+      }
+    }
+
+    // ---- damage and effects ----
+
+    function hitEnemy(u, e, n) {
+      if (!e || e.hp <= 0) return false;
+      let dmg = n;
+      if (u && u.empower > 0) { dmg += u.empower; u.empower = 0; }
+      if (u && u.isParty) dmg += gadgets(u, 'chip');
+      if (e.mark) dmg += 1;
+      const blocked = Math.min(e.shield, dmg);
+      e.shield -= blocked;
+      dmg -= blocked;
+      e.hp = Math.max(0, e.hp - dmg);
+      log(`${u ? u.name : 'It'} hits ${e.name} for ${dmg}${blocked ? ` (${blocked} blocked)` : ''}.`);
+      if (e.hp === 0) {
+        log(`${e.name} is destroyed!`);
+        if (u && u.isParty && gadgets(u, 'siphon')) {
+          u.mp = Math.min(u.maxMp, u.mp + 4 * gadgets(u, 'siphon'));
+          log(`${u.name}'s Siphon Spike drinks the power: MP restored.`);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    function hitMember(e, m, n) {
+      if (!m || m.hp <= 0) return;
+      if (m.cloak) {
+        m.cloak = false;
+        log(`${e.name} attacks ${m.name}, but hits nothing: Cloak!`);
+        return;
+      }
+      const blocked = Math.min(m.shield, n);
+      m.shield -= blocked;
+      const dmg = n - blocked;
+      m.hp = Math.max(0, m.hp - dmg);
+      if (dmg > 0) m.hitThisRound = true;
+      log(`${e.name} hits ${m.name} for ${dmg}${blocked ? ` (${blocked} blocked)` : ''}.`);
+      if (m.hp === 0) log(`${m.name} is knocked out!`);
+    }
+
+    function healUnit(t, n) {
+      const before = t.hp;
+      t.hp = Math.min(t.maxHp, t.hp + n);
+      log(`${t.name} heals ${t.hp - before}.`);
+    }
+
+    function stunEnemy(e) {
+      if (!e || e.hp <= 0) return;
+      if (e.def.stunImmune) { log(`${e.name}'s degaussing coils shrug off the Stun.`); return; }
+      e.stun = 1;
+      log(`${e.name} is Stunned.`);
+    }
+
+    // =====================================================================
+    // DUNGEON (no walking: everything on the floor is a menu)
+    // =====================================================================
+
+    function scan() {
+      const hidden = S.nodes.filter(n => n.hidden);
+      if (!hidden.length) return;
+      const found = pick(hidden);
+      found.hidden = false;
+      // Exploring is how you recover, so scanning is a resource
+      S.party.forEach(m => {
+        if (m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + 1);
+        m.mp = Math.min(m.maxMp, m.mp + 1);
+      });
+      const what = found.type === 'cache' ? 'a loot cache' : found.type === 'post' ? 'a trading post' : 'an encounter';
+      S.message = `Scan complete: found ${what}. Everyone recovers 1 HP and 1 MP.`;
+    }
+
+    function openCache(i) {
+      S.nodes.splice(i, 1);
+      S.reward = { choices: lootChoices(S.floor + 1), title: 'Loot cache', after: 'dungeon' };
+      S.screen = 'reward';
+    }
+
+    function lootChoices(maxTier) {
+      const pool = Object.keys(ITEMS).filter(id => ITEMS[id].tier <= maxTier);
+      return shuffle(pool).slice(0, 3);
+    }
+
+    function addItem(id) {
+      if (ITEMS[id].kind === 'consumable') S.bag.push(id);
+      else S.stash.push(id);
+    }
+
+    function takeReward(id) {
+      if (id) {
+        addItem(id);
+        S.message = `Took ${ITEMS[id].name}.${ITEMS[id].kind === 'consumable' ? '' : ' It\'s in the stash: click it, then an open slot.'}`;
+      } else {
+        S.message = 'You leave the rest behind.';
+      }
+      const after = S.reward.after;
+      S.reward = null;
+      if (after === 'nextFloor') {
+        S.floor++;
+        if (S.floor >= FLOORS.length) { S.screen = 'victory'; return; }
+        buildFloor();
+        S.party.forEach(m => {
+          m.hp = Math.max(1, Math.min(m.maxHp, m.hp + Math.ceil(m.maxHp / 2)));
+          m.mp = m.maxMp;
+        });
+        S.message += ` You head down to Layer ${S.floor + 1}: ${FLOORS[S.floor].name}. Everyone patches up (half HP back, full MP).`;
+      }
+      S.screen = 'dungeon';
+    }
+
+    function canEquip(id, m) {
+      const it = ITEMS[id];
+      return m.slots.length < m.maxSlots && (!it.only || it.only === m.id);
+    }
+
+    function equip(stashIndex, memberIndex) {
+      const m = S.party[memberIndex];
+      const id = S.stash[stashIndex];
+      if (id === undefined || !canEquip(id, m)) return;
+      S.stash.splice(stashIndex, 1);
+      m.slots.push({ id, cd: 0, used: false });
+      S.sel = null;
+      S.message = `${m.name} equips ${ITEMS[id].name}.`;
+    }
+
+    function unequip(memberIndex, slotIndex) {
+      const m = S.party[memberIndex];
+      const [slot] = m.slots.splice(slotIndex, 1);
+      S.stash.push(slot.id);
+      S.sel = null;
+      S.message = `${m.name} puts ${ITEMS[slot.id].name} back in the stash.`;
+    }
+
+    // ---- trading post: barter, no money. Selling gives credit at that post only ----
+
+    function itemValue(id) {
+      const it = ITEMS[id];
+      return it.kind === 'consumable' ? it.tier : it.tier + 1;
+    }
+
+    function postOffers() {
+      const maxTier = Math.min(3, S.floor + 2);
+      const gear = shuffle(Object.keys(ITEMS).filter(id => ITEMS[id].kind !== 'consumable' && ITEMS[id].tier <= maxTier)).slice(0, 3);
+      const cons = shuffle(Object.keys(ITEMS).filter(id => ITEMS[id].kind === 'consumable')).slice(0, 2);
+      return [...gear, ...cons];
+    }
+
+    function sell(from, i) {
+      const post = S.nodes[S.post];
+      const list = from === 'bag' ? S.bag : S.stash;
+      const [id] = list.splice(i, 1);
+      if (!id) return;
+      post.credit += itemValue(id);
+      S.message = `Sold ${ITEMS[id].name} for ${itemValue(id)} credit.`;
+    }
+
+    function buy(i) {
+      const post = S.nodes[S.post];
+      const id = post.offers[i];
+      if (!id || post.credit < itemValue(id)) return;
+      post.credit -= itemValue(id);
+      post.offers.splice(i, 1);
+      addItem(id);
+      S.message = `Traded for ${ITEMS[id].name}.`;
+    }
+
+    // =====================================================================
+    // COMBAT
+    // =====================================================================
+
+    function startCombat(nodeIndex) {
+      const node = S.nodes[nodeIndex];
+      S.sel = null;
+      S.combat = {
+        node, nodeIndex,
+        enemies: node.ids.map(makeEnemy),
+        round: 0, acted: [], active: -1, pending: null, bagOpen: false, over: false,
+      };
+      S.log = [];
+      log(`Engaging: ${S.combat.enemies.map(e => e.name).join(', ')}.`);
+      S.screen = 'combat';
+      startRound();
+    }
+
+    function startRound() {
+      const c = S.combat;
+      c.round++;
+      c.acted = [];
+      S.party.forEach(m => {
+        m.shield = 0;
+        m.taunt = false;
+        m.hitLastRound = m.hitThisRound;
+        m.hitThisRound = false;
+        if (m.supportCd > 0) m.supportCd--;
+        m.slots.forEach(s => { if (s.cd > 0) s.cd--; s.used = false; });
+        if (m.hp > 0) {
+          if (c.round > 1) m.mp = Math.min(m.maxMp, m.mp + 1 + gadgets(m, 'capacitor'));
+          m.shield += gadgets(m, 'plating');
+        }
+      });
+      c.enemies.forEach(e => { e.mark = false; });
+      if (c.round > 1) log(`--- Round ${c.round} ---`);
+      nextActor();
+    }
+
+    // Find the next party member who still needs to act this round
+    function nextActor() {
+      const c = S.combat;
+      c.pending = null;
+      c.bagOpen = false;
+      for (let i = 0; i < S.party.length; i++) {
+        const m = S.party[i];
+        if (c.acted.includes(i) || m.hp <= 0) continue;
+        c.active = i;
+        return;
+      }
+      c.active = -1;
+      enemyPhase();
+    }
+
+    function finishTurn() {
+      const c = S.combat;
+      c.acted.push(c.active);
+      if (checkCombatEnd()) return;
+      nextActor();
+    }
+
+    // What the active member can do right now
+    function actionInfo(kind, ref) {
+      const c = S.combat;
+      const m = S.party[c.active];
+      if (kind === 'basic') return { target: m.def.basic.target, name: m.def.basic.name, ok: true };
+      if (kind === 'support') return { target: m.def.support.target, name: m.def.support.name, ok: m.supportCd === 0 };
+      if (kind === 'slot') {
+        const slot = m.slots[ref];
+        if (!slot) return { ok: false };
+        const item = ITEMS[slot.id];
+        if (item.kind === 'gadget') return { ok: false };
+        if (item.kind === 'hack') {
+          const ok = m.mp >= item.mp && slot.cd === 0 && !(item.once && slot.used);
+          return { target: item.target, name: item.name, ok };
+        }
+        const condOk = !item.cond || item.cond(m);
+        return { target: item.target, name: item.name, ok: slot.cd === 0 && condOk };
+      }
+      if (kind === 'bag') {
+        const item = ITEMS[S.bag[ref]];
+        if (!item) return { ok: false };
+        const ok = item.target !== 'koAlly' || S.party.some(p => p.hp <= 0);
+        return { target: item.target, name: item.name, ok };
+      }
+      return { ok: false };
+    }
+
+    function chooseAction(kind, ref) {
+      const info = actionInfo(kind, ref);
+      if (!info.ok) return;
+      if (['enemy', 'ally', 'koAlly'].includes(info.target)) {
+        S.combat.pending = { kind, ref, target: info.target, name: info.name };
+        return;
+      }
+      doAction(kind, ref, null);
+    }
+
+    function doAction(kind, ref, target) {
+      const c = S.combat;
+      const m = S.party[c.active];
+      c.pending = null;
+      let endsTurn = true;
+
+      if (kind === 'basic') {
+        if (m.id === 'mocha' && m.cloak) {
+          m.cloak = false;
+          log('Mocha strikes from the Cloak!');
+          hitEnemy(m, target, 3);
+        } else {
+          hitEnemy(m, target, 1);
+        }
+      } else if (kind === 'support') {
+        if (m.def.support.cd) m.supportCd = m.def.support.cd + 1;
+        if (m.id === 'biscuit') {
+          m.shield += 2;
+          m.taunt = true;
+          log('Biscuit takes Cover up front: enemies will target him this round.');
+        } else if (m.id === 'croissant') {
+          healUnit(target, 2);
+        } else if (m.id === 'mocha') {
+          target.cloak = true;
+          log(`Mocha bends the light around ${target.name}: Cloaked.`);
+        }
+      } else if (kind === 'slot') {
+        const slot = m.slots[ref];
+        const item = ITEMS[slot.id];
+        const self = item.target === 'self' ? m : target;
+        if (item.kind === 'hack') {
+          m.mp -= item.mp;
+          endsTurn = false; // hacks are free actions
+          if (item.once) slot.used = true;
+          if (item.cd) slot.cd = item.cd + 1;
+          log(`${m.name} runs ${item.name}.`);
+          item.use(m, self);
+        } else {
+          log(`${m.name} uses ${item.name}.`);
+          item.use(m, self);
+          const cd = Math.max(0, item.cd - gadgets(m, 'heatsink'));
+          slot.cd = cd > 0 ? cd + 1 : 0;
+          if (item.resetOnKill && self && self.hp === 0) {
+            slot.cd = 0;
+            log(`The kill resets ${item.name}!`);
+          }
+        }
+      } else if (kind === 'bag') {
+        const [id] = S.bag.splice(ref, 1);
+        const item = ITEMS[id];
+        log(`${m.name} uses a ${item.name}.`);
+        item.use(m, target);
+      }
+
+      if (endsTurn) finishTurn();
+      else checkCombatEnd();
+    }
+
+    function skipTurn() {
+      log(`${S.party[S.combat.active].name} waits.`);
+      finishTurn();
+    }
+
+    // ---- enemy side ----
+
+    function planIntent(e) {
+      const move = e.def.pattern[e.pi % e.def.pattern.length];
+      e.intent = { ...move };
+      const targeted = ['atk', 'aim', 'drain', 'burn'];
+      if (targeted.includes(move.t) && S && S.party) {
+        e.intent.target = pick(livingParty());
+      }
+      if (move.t === 'shot') e.intent.target = e.lock;
+    }
+
+    function resolveTarget(e, wanted, ignoreCover) {
+      const alive = livingParty();
+      if (!ignoreCover) {
+        const taunter = alive.find(m => m.taunt);
+        if (taunter) return taunter;
+      }
+      if (wanted && wanted.hp > 0) return wanted;
+      return pick(alive);
+    }
+
+    function enemyPhase() {
+      const c = S.combat;
+      c.enemies.forEach(e => { e.shield = 0; });
+      for (const e of [...c.enemies]) {
+        if (e.hp <= 0) continue;
+        if (!livingParty().length) break;
+        if (e.stun > 0) {
+          e.stun = 0;
+          log(`${e.name} is Stunned and loses its turn.`);
+        } else {
+          enemyAct(e);
+        }
+        e.pi++;
+        planIntent(e);
+      }
+      if (checkCombatEnd()) return;
+      endRound();
+    }
+
+    function enemyAct(e) {
+      const it = e.intent;
+      const c = S.combat;
+      const dmg = (it.n || 0) + e.str;
+      switch (it.t) {
+        case 'atk':
+          for (let i = 0; i < (it.hits || 1); i++) hitMember(e, resolveTarget(e, it.target, false), dmg);
+          break;
+        case 'atkAll':
+          livingParty().forEach(m => hitMember(e, m, dmg));
+          break;
+        case 'aim':
+          e.lock = resolveTarget(e, it.target, true);
+          log(`${e.name} locks on to ${e.lock.name}!`);
+          break;
+        case 'shot':
+          hitMember(e, resolveTarget(e, e.lock, true), dmg);
+          e.lock = null;
+          break;
+        case 'shield':
+          e.shield += it.n;
+          log(`${e.name} raises ${it.n} Shield.`);
+          break;
+        case 'shieldAll':
+          livingEnemies().forEach(x => { x.shield += it.n; });
+          log(`${e.name} shields every enemy for ${it.n}.`);
+          break;
+        case 'drain': {
+          const m = resolveTarget(e, it.target, false);
+          const lost = Math.min(m.mp, it.n);
+          m.mp -= lost;
+          log(`${e.name} drains ${lost} MP from ${m.name}.`);
+          hitMember(e, m, 1 + e.str);
+          break;
+        }
+        case 'burn': {
+          const m = resolveTarget(e, it.target, false);
+          hitMember(e, m, (it.dmg || 0) + e.str);
+          if (m.hp > 0) { m.burn += it.n; log(`${m.name} catches Blight Burn ${it.n}.`); }
+          break;
+        }
+        case 'burnAll':
+          livingParty().forEach(m => { m.burn += it.n; });
+          log(`${e.name} unleashes a wave of Blight: everyone Burns.`);
+          break;
+        case 'charge':
+          log(`${e.name}: ${it.label || 'Charging up'}...`);
+          break;
+        case 'buff':
+          livingEnemies().forEach(x => { x.str += it.n; });
+          log(`${e.name} sounds the alarm: all enemies deal +${it.n} damage.`);
+          break;
+        case 'summon':
+          if (c.enemies.filter(x => x.hp > 0).length < 4) {
+            c.enemies.push(makeEnemy(it.id));
+            log(`${e.name} calls in a ${ENEMIES[it.id].name}.`);
+          } else {
+            log(`${e.name} calls for backup, but nobody comes.`);
+          }
+          break;
+      }
+    }
+
+    function endRound() {
+      // Damage over time ignores Shield
+      livingEnemies().forEach(e => {
+        if (e.infect > 0) {
+          e.hp = Math.max(0, e.hp - e.infect);
+          log(`Infection eats ${e.infect} HP from ${e.name}.`);
+          if (e.hp === 0) log(`${e.name} is destroyed!`);
+          e.infect--;
+        }
+      });
+      livingParty().forEach(m => {
+        if (m.burn > 0) {
+          m.hp = Math.max(0, m.hp - m.burn);
+          log(`Blight Burn deals ${m.burn} to ${m.name}.`);
+          if (m.hp === 0) log(`${m.name} is knocked out!`);
+          m.burn--;
+        }
+        if (m.hp > 0 && gadgets(m, 'nanites') && m.hp < m.maxHp) {
+          m.hp = Math.min(m.maxHp, m.hp + gadgets(m, 'nanites'));
+          log(`${m.name}'s nanites patch them up.`);
+        }
+      });
+      if (checkCombatEnd()) return;
+      startRound();
+    }
+
+    function checkCombatEnd() {
+      const c = S.combat;
+      if (c.over) return true;
+      if (!livingParty().length) {
+        c.over = true;
+        S.screen = 'gameover';
+        return true;
+      }
+      if (!livingEnemies().length) {
+        c.over = true;
+        winCombat();
+        return true;
+      }
+      return false;
+    }
+
+    function winCombat() {
+      const c = S.combat;
+      const xp = c.node.ids.reduce((sum, id) => sum + ENEMIES[id].lvl, 0);
+      S.nodes.splice(S.nodes.indexOf(c.node), 1);
+      S.xp += xp;
+      // Clean up, and knocked-out members get back up at 1 HP
+      S.party.forEach(m => {
+        Object.assign(m, freshStatus());
+        m.slots.forEach(s => { s.cd = 0; s.used = false; });
+        if (m.hp <= 0) m.hp = 1;
+      });
+      let msg = `Victory! +${xp} XP.`;
+      if (!c.node.boss && Math.random() < 0.35) {
+        const drop = pick(Object.keys(ITEMS).filter(id => ITEMS[id].kind === 'consumable' && ITEMS[id].tier <= S.floor + 1));
+        S.bag.push(drop);
+        msg += ` Found a ${ITEMS[drop].name}.`;
+      }
+      S.message = msg;
+      S.combat = null;
+      partyLevelUpCheck();
+      if (c.node.boss) {
+        S.reward = { choices: lootChoices(Math.min(3, S.floor + 2)), title: `Layer ${S.floor + 1} cleared: pick a prize`, after: 'nextFloor' };
+        S.screen = 'reward';
+      } else {
+        S.screen = 'dungeon';
+      }
+    }
+
+    // =====================================================================
+    // RENDERING
+    // Every panel has a fixed size so nothing jumps around between turns.
+    // =====================================================================
+
+    const app = document.getElementById('app');
+
+    // Highlight keywords; hovering one shows its definition
+    function kw(text) {
+      return esc(text).replace(KW_RE, word => {
+        const key = KW_ALIASES[word.toLowerCase()];
+        const def = KEYWORDS.find(k => k[0] === key);
+        return def ? `<span class="kw" title="${esc(def[1])}">${word}</span>` : word;
+      });
+    }
+
+    function meter(cls, val, max, label) {
+      const pct = max > 0 ? Math.round((val / max) * 100) : 0;
+      return `<div class="meter ${cls}" role="img" aria-label="${esc(label)}"><span style="width:${pct}%"></span></div>`;
+    }
+
+    function portrait(id, name, cls = '') {
+      const inner = ICON_OK[id] ? `<img src="icons/${id}.png" alt="">` : `<span aria-hidden="true">${esc(name[0])}</span>`;
+      return `<div class="portrait ${cls}">${inner}</div>`;
+    }
+
+    function kindLabel(it) {
+      return `<span class="k-${it.kind}">${it.kind.toUpperCase()}</span>`;
+    }
+
+    function itemMeta(it) {
+      const bits = [];
+      if (it.kind === 'weapon') bits.push(it.cd ? `CD ${it.cd}` : 'NO CD');
+      if (it.kind === 'hack') {
+        bits.push(`${it.mp} MP`);
+        if (it.cd) bits.push(`CD ${it.cd}`);
+        if (it.once) bits.push('1/TURN');
+      }
+      if (it.kind === 'gadget') bits.push('PASSIVE');
+      if (it.kind === 'consumable') bits.push('SINGLE USE');
+      if (it.only) bits.push(`${memberName(it.only).toUpperCase()} ONLY`);
+      return bits.join(' · ');
+    }
+
+    // Plain-text summary used for hover hints
+    function itemTip(id) {
+      const it = ITEMS[id];
+      return `${it.name} [${it.kind}${it.mp ? `, ${it.mp} MP` : ''}${it.only ? `, ${memberName(it.only)} only` : ''}]: ${it.text}`;
+    }
+
+    function memberTags(m) {
+      const t = [];
+      if (m.shield) t.push(`<span class="tag shield">SHIELD ${m.shield}</span>`);
+      if (m.cloak) t.push('<span class="tag magic">CLOAK</span>');
+      if (m.taunt) t.push('<span class="tag good">COVER</span>');
+      if (m.empower) t.push(`<span class="tag good">NEXT +${m.empower}</span>`);
+      if (m.burn) t.push(`<span class="tag bad">BURN ${m.burn}</span>`);
+      return t.join('');
+    }
+
+    function enemyTags(e) {
+      const t = [];
+      if (e.shield) t.push(`<span class="tag shield">SHIELD ${e.shield}</span>`);
+      if (e.infect) t.push(`<span class="tag bad">INFECT ${e.infect}</span>`);
+      if (e.stun) t.push('<span class="tag magic">STUN</span>');
+      if (e.mark) t.push('<span class="tag bad">MARK</span>');
+      if (e.str) t.push(`<span class="tag bad">+${e.str} DMG</span>`);
+      if (e.def.stunImmune) t.push('<span class="tag plain">STUN-PROOF</span>');
+      return t.join('');
+    }
+
+    function intentText(e) {
+      const it = e.intent;
+      const dmg = (it.n || 0) + e.str;
+      const who = it.target ? ` → ${it.target.name}` : '';
+      switch (it.t) {
+        case 'atk': return `Attack ${dmg}${it.hits > 1 ? ` ×${it.hits}` : ''}${who}`;
+        case 'atkAll': return `Attack everyone for ${dmg}`;
+        case 'aim': return `Lock-on${who}`;
+        case 'shot': return `Fire ${dmg} → ${e.lock ? e.lock.name : 'someone'} (ignores Cover)`;
+        case 'shield': return `Shield itself for ${it.n}`;
+        case 'shieldAll': return `Shield all enemies for ${it.n}`;
+        case 'drain': return `Drain ${it.n} MP${who}`;
+        case 'burn': return `Blight strike ${(it.dmg || 0) + e.str} + Burn ${it.n}${who}`;
+        case 'burnAll': return `Blight wave: Burn ${it.n} to all`;
+        case 'charge': return `${it.label || 'Charging up'}...`;
+        case 'buff': return `Alarm: all enemies +${it.n} damage`;
+        case 'summon': return 'Call for backup';
+        default: return '???';
+      }
+    }
+
+    function keysButton() {
+      return '<button class="btn-ghost" data-act="keys">Keywords</button>';
+    }
+
+    function renderKeys() {
+      const rows = KEYWORDS.map(([k, d]) => `<dt>${k}</dt><dd>${esc(d)}</dd>`).join('');
+      return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="keys-title">
+        <div class="panel">
+          <h2 id="keys-title">Keywords</h2>
+          <dl>${rows}</dl>
+          <button class="btn-main" data-act="keys" data-autofocus>Close</button>
+        </div></div>`;
+    }
+
+    // ---------- title ----------
+
+    function renderTitle() {
+      const intro = PARTY.map(p => `<div class="panel">${portrait(p.id, p.name)}
+        <div><h3>${p.name}</h3><div class="muted">${p.role}</div>
+        <div>${p.basic.name} · ${p.support.name}</div></div></div>`).join('');
+      return `<div class="center">
+        <div class="panel">
+          <div class="eyebrow">// JACKRABBIT UPLINK ESTABLISHED</div>
+          <h1 style="font-size:3rem">Facility Breach</h1>
+          <p>Biscuit, Croissant, and Mocha are breaking into Spot's facility. Three layers stand between them and the Sisu Wing.</p>
+        </div>
+        <div class="party-intro">${intro}</div>
+        <div class="panel">
+          <h2>How to play</h2>
+          <ul class="howto">
+            <li><strong>No walking.</strong> Each layer is a map of encounters, loot caches, and a trading post. Take them in any order. The boss leads down.</li>
+            <li><strong>Scan</strong> reveals a hidden tile and restores 1 HP and 1 MP to everyone. Hidden tiles run out, so scans are a resource.</li>
+            <li><strong>HP carries over.</strong> Level-ups heal half your HP. Knocked-out members get back up at 1 HP after a fight.</li>
+            <li><strong>Each turn</strong> a member takes one action: basic attack, support, a weapon, or a bag item. <strong>Hacks are free</strong>: run as many as your MP allows first.</li>
+            <li><strong>Enemies telegraph their next move.</strong> Answer it with Cover, Cloak, Shield, and Stun.</li>
+          </ul>
+        </div>
+        <div style="display:flex; gap:0.75rem">
+          <button class="btn-main" data-act="new" data-autofocus>Start the breach</button>
+          ${keysButton()}
+          <a class="site-link" href="hobby.html">&lt; back to my gamedev page</a>
+        </div>
+      </div>`;
+    }
+
+    // ---------- dungeon ----------
+
+    function tileHtml(n, i) {
+      if (n.hidden) {
+        return `<div class="tile hidden"><h3>??? Unscanned</h3><p>Signal unclear.</p><div class="foot">SCAN TO REVEAL</div></div>`;
+      }
+      if (n.type === 'cache') {
+        return `<button class="tile cache" data-act="cache" data-i="${i}" data-tip="Loot cache: choose 1 of 3 items.">
+          <h3>Loot cache</h3><p class="muted">Locked supply crate.</p><div class="foot">OPEN → PICK 1 OF 3</div></button>`;
+      }
+      if (n.type === 'post') {
+        return `<button class="tile post" data-act="post" data-i="${i}" data-tip="Trading post: sell gear or consumables for credit here, then trade it for what's on offer. Credit stays at this post.">
+          <h3>Trading post</h3><p class="muted">A fence with ${n.offers.length} item${n.offers.length === 1 ? '' : 's'} on the table.</p>
+          <div class="foot">TRADE${n.credit ? ` · ${n.credit} CREDIT HERE` : ''}</div></button>`;
+      }
+      const list = n.ids.map(id => {
+        const d = ENEMIES[id];
+        return `<li>Lv${d.lvl} ${d.name} <span class="muted">${d.hp}hp</span></li>`;
+      }).join('');
+      const xp = n.ids.reduce((s, id) => s + ENEMIES[id].lvl, 0);
+      return `<button class="tile${n.boss ? ' boss' : ''}" data-act="fight" data-i="${i}" data-tip="${n.boss ? 'Boss: beat it to go down a layer.' : 'Encounter: fight it for XP.'}">
+        <h3>${n.boss ? 'Boss' : 'Encounter'}</h3><ul>${list}</ul>
+        <div class="foot">${n.boss ? 'FACE THE BOSS' : 'ENGAGE'} · ${xp} XP</div></button>`;
+    }
+
+    function memberPanel(m, mi) {
+      const selId = S.sel !== null ? S.stash[S.sel] : null;
+      const rows = [];
+      for (let s = 0; s < 4; s++) {
+        const slot = m.slots[s];
+        if (slot) {
+          const it = ITEMS[slot.id];
+          rows.push(`<button class="slot" data-act="unequip" data-m="${mi}" data-s="${s}"
+            data-tip="${esc(itemTip(slot.id))} (Click to unequip.)" aria-label="${esc(it.name)}, click to unequip">
+            <span class="nm">${esc(it.name)}</span><span class="kd">${kindLabel(it)}</span></button>`);
+        } else if (s >= m.maxSlots) {
+          rows.push(`<div class="slot locked"><span class="nm">Locked</span><span class="kd">PARTY LV ${SLOT_UNLOCK[s]}</span></div>`);
+        } else if (selId && canEquip(selId, m)) {
+          rows.push(`<button class="slot drop" data-act="equip" data-si="${S.sel}" data-m="${mi}">
+            <span class="nm">+ Equip ${esc(ITEMS[selId].name)}</span></button>`);
+        } else {
+          rows.push('<div class="slot empty"><span class="nm">Empty slot</span></div>');
+        }
+      }
+      return `<section class="panel member" aria-label="${m.name}">
+        <div class="member-head">${portrait(m.id, m.name)}
+          <div class="bars">
+            <h3>${m.name} <span class="muted" style="font-size:0.85rem">${m.def.role}</span></h3>
+            <div class="stat"><span>HP</span><span>${m.hp}/${m.maxHp}</span></div>${meter('hp', m.hp, m.maxHp, `HP ${m.hp} of ${m.maxHp}`)}
+            <div class="stat"><span>MP</span><span>${m.mp}/${m.maxMp}</span></div>${meter('mp', m.mp, m.maxMp, `MP ${m.mp} of ${m.maxMp}`)}
+          </div>
+        </div>
+        <div class="slots">${rows.join('')}</div>
+      </section>`;
+    }
+
+    function renderDungeon() {
+      const hiddenLeft = S.nodes.filter(n => n.hidden).length;
+      const nextXp = XP_LEVELS[S.level];
+      const prevXp = XP_LEVELS[S.level - 1];
+      const tiles = S.nodes.map(tileHtml).join('');
+
+      const stash = S.stash.map((id, si) => {
+        const it = ITEMS[id];
+        return `<button class="chip k-${it.kind}${S.sel === si ? ' sel' : ''}" data-act="select" data-si="${si}"
+          data-tip="${esc(itemTip(id))}" aria-pressed="${S.sel === si}"><span>${esc(it.name)}</span></button>`;
+      }).join('') || '<p class="muted">Empty. Loot goes here.</p>';
+
+      const bag = S.bag.map(id => `<div class="chip k-consumable" tabindex="0" data-tip="${esc(itemTip(id))}"><span>${esc(ITEMS[id].name)}</span></div>`).join('')
+        || '<p class="muted">Empty.</p>';
+
+      const tipDefault = S.sel !== null
+        ? kw(`${itemTip(S.stash[S.sel])} Click a highlighted slot to equip it, or click it again to cancel.`)
+        : 'Hover anything to read it. Click stash gear, then a highlighted slot, to equip it. Click equipped gear to unequip it.';
+
+      return `<div class="dungeon">
+        <header class="topbar panel">
+          <div class="grow">
+            <div class="eyebrow">// LAYER ${S.floor + 1} OF ${FLOORS.length}</div>
+            <h1>${FLOORS[S.floor].name}</h1>
+          </div>
+          <div class="xp">
+            <div class="stat"><span>PARTY LV ${S.level}</span><span>${nextXp ? `XP ${S.xp}/${nextXp}` : 'MAX'}</span></div>
+            ${nextXp ? meter('xp', S.xp - prevXp, nextXp - prevXp, 'Progress to next level') : meter('xp', 1, 1, 'Max level')}
+          </div>
+          <button class="btn-main" data-act="scan" ${hiddenLeft ? '' : 'disabled'} data-autofocus data-tip="Reveal a hidden tile. Everyone recovers 1 HP and 1 MP.">Scan · ${hiddenLeft} left</button>
+          ${keysButton()}
+        </header>
+
+        <section class="map panel" aria-labelledby="map-h">
+          <h2 id="map-h">Floor map</h2>
+          <div class="tiles">${tiles}</div>
+          <p class="msg" role="status">${esc(S.message)}</p>
+        </section>
+
+        <div class="partycol">${S.party.map(memberPanel).join('')}</div>
+
+        <section class="inv panel" aria-label="Inventory">
+          <h2 style="grid-area:h1">Stash</h2>
+          <h2 style="grid-area:h2">Bag <span class="muted" style="font-size:0.8rem">shared, used in fights</span></h2>
+          <div class="chips" style="grid-area:stash">${stash}</div>
+          <div class="chips" style="grid-area:bag">${bag}</div>
+          <div class="tip" id="tip" style="grid-area:tip" aria-live="polite">${tipDefault}</div>
+        </section>
+      </div>`;
+    }
+
+    // ---------- combat ----------
+
+    function enemyCard(e, i, targetable) {
+      const body = `
+        <div class="enemy-head">${portrait(e.id, e.name, 'enemy')}
+          <div><h3>${e.name}</h3><div class="muted mono" style="font-size:0.72rem">LV ${e.def.lvl}${e.def.boss ? ' · BOSS' : ''}</div></div>
+        </div>
+        <div><div class="stat"><span>HP</span><span>${e.hp}/${e.maxHp}</span></div>${meter('foe', e.hp, e.maxHp, `HP ${e.hp} of ${e.maxHp}`)}</div>
+        <div class="tags">${enemyTags(e)}</div>
+        <div class="intent"><b>Next</b><br>${kw(intentText(e))}</div>`;
+      const cls = `enemy${e.def.boss ? ' boss' : ''}`;
+      if (targetable) {
+        return `<button class="${cls} target" data-act="target" data-side="enemy" data-i="${i}" aria-label="Target ${e.name}">${body}</button>`;
+      }
+      return `<section class="${cls}" aria-label="${e.name}">${body}</section>`;
+    }
+
+    function partyBox(m, i, targetable) {
+      const c = S.combat;
+      const cls = ['pbox'];
+      if (m.hp <= 0) cls.push('ko');
+      if (c.active === i) cls.push('active');
+      const state = m.hp <= 0 ? 'KO' : c.acted.includes(i) ? 'DONE' : c.active === i ? 'ACTING' : 'READY';
+      const body = `
+        <div class="row1">${portrait(m.id, m.name)}<h3>${m.name}</h3><span class="state">${state}</span></div>
+        <div><div class="stat"><span>HP</span><span>${m.hp}/${m.maxHp}</span></div>${meter('hp', m.hp, m.maxHp, `HP ${m.hp} of ${m.maxHp}`)}</div>
+        <div><div class="stat"><span>MP</span><span>${m.mp}/${m.maxMp}</span></div>${meter('mp', m.mp, m.maxMp, `MP ${m.mp} of ${m.maxMp}`)}</div>
+        <div class="tags">${memberTags(m)}</div>`;
+      if (targetable) {
+        return `<button class="${cls.join(' ')} target" data-act="target" data-side="party" data-i="${i}" aria-label="Target ${m.name}">${body}</button>`;
+      }
+      return `<section class="${cls.join(' ')}" aria-label="${m.name}">${body}</section>`;
+    }
+
+    let firstAction = true;
+    function actButton(kind, ref, name, status, tip, ok, look) {
+      const auto = ok && firstAction ? ' data-autofocus' : '';
+      if (ok && firstAction) firstAction = false;
+      return `<button class="act kind-${look}" data-act="action" data-kind="${kind}" data-ref="${ref}" data-tip="${esc(tip)}" ${ok ? '' : 'aria-disabled="true"'}${auto}>
+        <span class="nm">${esc(name)}</span><span class="st">${status}</span></button>`;
+    }
+
+    function slotButton(m, slot, si) {
+      const it = ITEMS[slot.id];
+      const tip = itemTip(slot.id);
+      if (it.kind === 'gadget') {
+        return `<div class="act kind-gadget" tabindex="0" data-tip="${esc(tip)}"><span class="nm">${esc(it.name)}</span><span class="st">PASSIVE</span></div>`;
+      }
+      const ok = actionInfo('slot', si).ok;
+      let status;
+      if (it.kind === 'hack') {
+        status = slot.cd > 0 ? `CD ${slot.cd}` : (it.once && slot.used) ? 'USED THIS TURN' : `${it.mp} MP · FREE`;
+      } else {
+        status = slot.cd > 0 ? `CD ${slot.cd}` : (it.cond && !it.cond(m)) ? 'LOCKED' : 'READY';
+      }
+      return actButton('slot', si, it.name, status, tip, ok, it.kind);
+    }
+
+    function renderCombat() {
+      const c = S.combat;
+      const p = c.pending;
+      const m = c.active >= 0 ? S.party[c.active] : null;
+
+      const enemies = c.enemies.map((e, i) => e.hp > 0 ? enemyCard(e, i, p && p.target === 'enemy') : '').join('');
+      const party = S.party.map((pm, i) => {
+        const can = p && ((p.target === 'ally' && pm.hp > 0) || (p.target === 'koAlly' && pm.hp <= 0));
+        return partyBox(pm, i, can);
+      }).join('');
+
+      let title = '';
+      let grid = '';
+      let tip = '';
+      if (m && p) {
+        title = `${m.name}: pick a target for ${esc(p.name)}`;
+        grid = '<button class="act kind-none" data-act="cancel" data-autofocus><span class="nm">Cancel</span><span class="st">BACK</span></button>';
+        tip = 'Click a highlighted card to target it.';
+      } else if (m && c.bagOpen) {
+        title = `${m.name} · Bag`;
+        const items = S.bag.map((id, bi) => actButton('bag', bi, ITEMS[id].name, 'USES ACTION', itemTip(id), actionInfo('bag', bi).ok, 'consumable'));
+        grid = items.join('') + '<button class="act kind-none" data-act="bag"><span class="nm">Back</span><span class="st">CLOSE BAG</span></button>';
+        tip = 'Consumables are shared by the whole party and end your turn.';
+      } else if (m) {
+        title = `${m.name}'s turn`;
+        const sup = m.def.support;
+        const btns = [
+          actButton('basic', 0, m.def.basic.name, 'BASIC', `${m.def.basic.name}: ${m.def.basic.text}`, true, 'basic'),
+          actButton('support', 0, sup.name, m.supportCd > 0 ? `CD ${m.supportCd}` : 'SUPPORT', `${sup.name}: ${sup.text}`, m.supportCd === 0, 'support'),
+        ];
+        for (let si = 0; si < 4; si++) {
+          const slot = m.slots[si];
+          btns.push(slot ? slotButton(m, slot, si)
+            : `<div class="act kind-none"><span class="nm muted">${si < m.maxSlots ? 'Empty slot' : 'Locked slot'}</span><span class="st">—</span></div>`);
+        }
+        btns.push(`<button class="act kind-consumable" data-act="bag" ${S.bag.length ? '' : 'disabled'} data-tip="Open the shared bag."><span class="nm">Bag ▸</span><span class="st">${S.bag.length} ITEM${S.bag.length === 1 ? '' : 'S'}</span></button>`);
+        btns.push('<button class="act kind-none" data-act="skip" data-tip="End this member\'s turn without acting."><span class="nm">Wait</span><span class="st">END TURN</span></button>');
+        grid = btns.join('');
+        tip = 'Hacks (violet) are free: run as many as your MP allows, then take one action. Hover anything for details.';
+      }
+
+      return `<div class="combat">
+        <header class="topbar panel">
+          <div class="grow">
+            <div class="eyebrow">// LAYER ${S.floor + 1} · ${FLOORS[S.floor].name.toUpperCase()}</div>
+            <h1>${c.node.boss ? 'Boss fight' : 'Encounter'}</h1>
+          </div>
+          <div class="mono">ROUND ${c.round}</div>
+          ${keysButton()}
+        </header>
+        <section class="stage" aria-label="Enemies">${enemies}</section>
+        <section class="partyrow" aria-label="Party">${party}</section>
+        <section class="cmd panel" aria-label="Commands">
+          <h2>${title}</h2>
+          <div class="who">${m ? portrait(m.id, m.name) : ''}
+            ${m ? `<div class="mono" style="font-size:0.78rem">MP ${m.mp}/${m.maxMp}</div><div class="tags">${memberTags(m)}</div>` : ''}</div>
+          <div class="cmdgrid">${grid}</div>
+          <div class="tip" id="tip" aria-live="polite">${kw(tip)}</div>
+        </section>
+        <ul class="log" aria-live="polite" aria-label="Combat log">${S.log.slice(0, 40).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
+      </div>`;
+    }
+
+    // ---------- reward / trading post / end ----------
+
+    function itemCard(id, extra = '') {
+      const it = ITEMS[id];
+      return `${kindLabel(it)}<h3>${esc(it.name)}</h3>
+        <div class="meta muted">${itemMeta(it)}</div>
+        <p>${kw(it.text)}</p>${extra}`;
+    }
+
+    function renderReward() {
+      const r = S.reward;
+      const cards = r.choices.map(id => `<button class="itemcard" data-act="take" data-id="${id}">${itemCard(id, '<div class="price">TAKE IT</div>')}</button>`).join('');
+      return `<div class="center">
+        <div class="panel"><div class="eyebrow">// CRATE CRACKED</div><h1>${esc(r.title)}</h1>
+          <p role="status">${esc(S.message)}</p></div>
+        <div class="cards">${cards}</div>
+        <div><button data-act="take" data-id="" data-autofocus>Take nothing</button></div>
+      </div>`;
+    }
+
+    function renderPost() {
+      const post = S.nodes[S.post];
+      const mine = [
+        ...S.stash.map((id, i) => ({ id, from: 'stash', i })),
+        ...S.bag.map((id, i) => ({ id, from: 'bag', i })),
+      ].map(o => `<button class="chip k-${ITEMS[o.id].kind}" data-act="sell" data-from="${o.from}" data-i="${o.i}" data-tip="${esc(itemTip(o.id))}">
+          <span>${esc(ITEMS[o.id].name)} · +${itemValue(o.id)}</span></button>`).join('')
+        || '<p class="muted">Nothing to sell. Equipped gear has to be unequipped first.</p>';
+      const offers = post.offers.map((id, i) => `<button class="itemcard" data-act="buy" data-i="${i}" ${post.credit >= itemValue(id) ? '' : 'disabled'}>
+          ${itemCard(id, `<div class="price">COSTS ${itemValue(id)} CREDIT</div>`)}</button>`).join('')
+        || '<p class="muted">Sold out.</p>';
+      return `<div class="center" style="max-width:72rem">
+        <header class="topbar panel">
+          <div class="grow"><div class="eyebrow">// BLACK-MARKET FENCE</div><h1>Trading post</h1></div>
+          <div class="credit">${post.credit} CREDIT</div>
+          ${keysButton()}
+          <button class="btn-main" data-act="leave" data-autofocus>Leave</button>
+        </header>
+        <p role="status">${esc(S.message)}</p>
+        <div class="post">
+          <section class="panel"><h2>Sell your stuff</h2>
+            <p class="muted">Consumables are worth their tier; gear is worth its tier + 1. Credit stays at this post.</p>
+            <div class="chips">${mine}</div>
+            <div class="tip" id="tip">Hover an item to read it.</div>
+          </section>
+          <section class="panel"><h2>On the table</h2>
+            <div class="cards">${offers}</div>
+          </section>
+        </div>
+      </div>`;
+    }
+
+    function renderEnd(won) {
+      return `<div class="center"><div class="panel">
+        <div class="eyebrow">// ${won ? 'EXTRACTION COMPLETE' : 'CONNECTION TERMINATED'}</div>
+        <h1 style="font-size:2.6rem">${won ? 'The Sisu Wing is yours' : 'Signal lost'}</h1>
+        <p>${won
+          ? 'Spot falls. The resonating Sisu signal goes quiet, and the crew slips back out into the city.'
+          : `The party went down on Layer ${S.floor + 1}: ${FLOORS[S.floor].name}. Party level ${S.level}.`}</p>
+        <button class="btn-main" data-act="new" data-autofocus>${won ? 'Run it again' : 'Try again'}</button>
+      </div></div>`;
+    }
+
+    function render() {
+      firstAction = true;
+      let html;
+      if (!S) html = renderTitle();
+      else if (S.screen === 'dungeon') html = renderDungeon();
+      else if (S.screen === 'combat') html = renderCombat();
+      else if (S.screen === 'reward') html = renderReward();
+      else if (S.screen === 'post') html = renderPost();
+      else if (S.screen === 'gameover') html = renderEnd(false);
+      else if (S.screen === 'victory') html = renderEnd(true);
+      if (showKeys) html += renderKeys();
+      app.innerHTML = html;
+      // Keep keyboard focus somewhere useful after the page redraws
+      const f = showKeys ? app.querySelector('.overlay [data-autofocus]') : app.querySelector('[data-autofocus]');
+      if (f) f.focus();
+    }
+
+    // =====================================================================
+    // INPUT
+    // =====================================================================
+
+    function handle(d) {
+      switch (d.act) {
+        case 'new': newGame(); break;
+        case 'keys': showKeys = !showKeys; break;
+        case 'scan': scan(); break;
+        case 'cache': openCache(Number(d.i)); break;
+        case 'post': S.post = Number(d.i); S.screen = 'post'; S.message = 'The fence looks you over. "Got anything worth my time?"'; break;
+        case 'sell': sell(d.from, Number(d.i)); break;
+        case 'buy': buy(Number(d.i)); break;
+        case 'leave': S.screen = 'dungeon'; S.post = null; S.message = 'You leave the trading post.'; break;
+        case 'fight': startCombat(Number(d.i)); break;
+        case 'take': takeReward(d.id); break;
+        case 'select': S.sel = S.sel === Number(d.si) ? null : Number(d.si); break;
+        case 'equip': equip(Number(d.si), Number(d.m)); break;
+        case 'unequip': unequip(Number(d.m), Number(d.s)); break;
+        case 'action': chooseAction(d.kind, Number(d.ref)); break;
+        case 'bag': S.combat.bagOpen = !S.combat.bagOpen; break;
+        case 'cancel': S.combat.pending = null; break;
+        case 'skip': skipTurn(); break;
+        case 'target': {
+          const p = S.combat.pending;
+          const t = d.side === 'enemy' ? S.combat.enemies[Number(d.i)] : S.party[Number(d.i)];
+          doAction(p.kind, p.ref, t);
+          break;
+        }
+      }
+      render();
+    }
+
+    app.addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-act]');
+      // aria-disabled buttons still show their hover tip but do nothing
+      if (b && !b.disabled && b.getAttribute('aria-disabled') !== 'true') handle(b.dataset);
+    });
+    app.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape' && showKeys) handle({ act: 'keys' });
+    });
+
+    // Hover or focus anything with data-tip to show its description in the tip box
+    function showTip(ev) {
+      const el = ev.target.closest && ev.target.closest('[data-tip]');
+      const box = document.getElementById('tip');
+      if (el && box) box.innerHTML = kw(el.dataset.tip);
+    }
+    app.addEventListener('mouseover', showTip);
+    app.addEventListener('focusin', showTip);
+
+    render();
+  </script>
+</body>
+</html>

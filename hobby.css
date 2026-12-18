@@ -1,0 +1,216 @@
+/* Game dev page: written from scratch, no Bootstrap.
+   A dark "code editor" look with a green accent. */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #14161c;
+  color: #e4e7ee;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Courier New", Consolas, monospace;
+  color: #7cf29a;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 2.75rem;
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  font-size: 1.75rem;
+  margin-top: 0;
+}
+
+h2::before {
+  content: "// ";
+  color: #8a93a6;
+}
+
+a {
+  color: #8fd3ff;
+}
+
+a:hover {
+  color: #ffffff;
+}
+
+a:focus-visible {
+  outline: 2px solid #7cf29a;
+  outline-offset: 3px;
+}
+
+/* Centered column that holds everything */
+.page {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Header: logo on the left, links on the right */
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid #2c3140;
+}
+
+.logo {
+  margin: 0;
+  font-family: "Courier New", Consolas, monospace;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #7cf29a;
+}
+
+.blink {
+  color: #8a93a6;
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+/* Big intro block */
+.hero {
+  padding: 3rem 0 1rem;
+}
+
+.hero p {
+  font-size: 1.2rem;
+  color: #c3c9d6;
+  max-width: 40rem;
+}
+
+/* Jump links styled as pill buttons */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.jump a {
+  display: block;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #3a4255;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.jump a:hover {
+  border-color: #7cf29a;
+}
+
+/* Each content block is a card */
+.section {
+  margin: 2rem 0;
+  padding: 2rem;
+  background-color: #1c1f28;
+  border: 1px solid #2c3140;
+  border-radius: 0.75rem;
+}
+
+/* Keeps the YouTube video 16:9 at any width */
+.video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 0;
+  border-radius: 0.5rem;
+}
+
+/* Process list: numbered steps with bullet points inside */
+.steps > li {
+  margin-bottom: 1rem;
+}
+
+.steps strong {
+  color: #ffd479;
+}
+
+.steps ul {
+  margin-top: 0.25rem;
+  color: #c3c9d6;
+}
+
+/* Screenshot and "play" box side by side on wide screens */
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.shot {
+  flex: 2 1 22rem;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  border: 1px solid #2c3140;
+}
+
+.callout {
+  flex: 1 1 14rem;
+  padding: 1.25rem;
+  background-color: #14161c;
+  border-left: 4px solid #7cf29a;
+  border-radius: 0.5rem;
+}
+
+.callout h3 {
+  margin-top: 0;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1rem;
+  background-color: #7cf29a;
+  color: #14161c;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 0.4rem;
+}
+
+.button:hover {
+  background-color: #ffffff;
+  color: #14161c;
+}
+
+.caption {
+  font-size: 0.9rem;
+  color: #a3abbd;
+}
+
+/* Tableau dashboard: scrolls sideways on small screens instead of overflowing */
+.viz {
+  overflow-x: auto;
+  background-color: #ffffff;
+  border-radius: 0.5rem;
+}
+
+.site-footer {
+  padding: 2rem 0 3rem;
+  text-align: center;
+  color: #a3abbd;
+}
