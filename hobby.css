@@ -181,6 +181,8 @@ a:focus-visible {
 
 .callout {
   flex: 1 1 14rem;
+  position: sticky; /* Stays in view beside the screenshot while you scroll past it */
+  top: 1rem;
   padding: 1.25rem;
   background-color: #14161c;
   border-left: 4px solid #7cf29a;
